@@ -1,0 +1,108 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function myRole() {
+      return isSignedIn() ? myProfile().role : null;
+    }
+
+    function myLodgeId() {
+      return isSignedIn() ? myProfile().lodgeId : null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && myRole() == 'admin';
+    }
+
+    function isLodgeAdminOf(lodgeId) {
+      return isSignedIn() && (myRole() == 'venerable' || myRole() == 'secretary') && myLodgeId() == lodgeId;
+    }
+
+    function isMemberOf(lodgeId) {
+      return isSignedIn() && myLodgeId() == lodgeId;
+    }
+
+    // ---- Perfis de membros ----
+    match /users/{uid} {
+      allow read: if isSignedIn();
+
+      // Auto-cadastro: só pode criar o próprio documento, sempre como membro pendente sem loja.
+      allow create: if isSignedIn()
+                    && request.auth.uid == uid
+                    && request.resource.data.role == 'member'
+                    && request.resource.data.status == 'pendente'
+                    && request.resource.data.lodgeId == null;
+
+      // Admin da Grande Loja: pode tudo.
+      // Admin de loja (Venerável/Secretário): pode gerenciar membros da própria loja, exceto promover a admin.
+      // O próprio membro: pode editar dados pessoais, mas não papel/status/loja.
+      allow update: if isAdmin()
+                    || (isLodgeAdminOf(resource.data.lodgeId) && request.resource.data.role != 'admin')
+                    || (request.auth.uid == uid
+                        && request.resource.data.role == resource.data.role
+                        && request.resource.data.status == resource.data.status
+                        && request.resource.data.lodgeId == resource.data.lodgeId);
+
+      allow delete: if isAdmin();
+    }
+
+    // ---- Lojas ----
+    match /lodges/{lodgeId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdmin() || isLodgeAdminOf(lodgeId);
+      allow delete: if isAdmin();
+
+      match /forumThreads/{threadId} {
+        allow read, create: if isMemberOf(lodgeId) || isAdmin();
+        allow update, delete: if isAdmin()
+                               || isLodgeAdminOf(lodgeId)
+                               || (isSignedIn() && resource.data.authorId == request.auth.uid);
+
+        match /posts/{postId} {
+          allow read, create: if isMemberOf(lodgeId) || isAdmin();
+          allow update, delete: if isAdmin()
+                                 || isLodgeAdminOf(lodgeId)
+                                 || (isSignedIn() && resource.data.authorId == request.auth.uid);
+        }
+      }
+
+      match /events/{eventId} {
+        allow read: if isMemberOf(lodgeId) || isAdmin();
+        allow write: if isLodgeAdminOf(lodgeId) || isAdmin();
+      }
+    }
+
+    // ---- Trabalhos (visíveis a partir do autor, da loja ou da Grande Loja) ----
+    match /works/{workId} {
+      allow read: if isAdmin()
+                  || isLodgeAdminOf(resource.data.lodgeId)
+                  || (isSignedIn() && resource.data.authorId == request.auth.uid);
+
+      allow create: if isSignedIn()
+                    && request.resource.data.authorId == request.auth.uid
+                    && request.resource.data.lodgeId == myLodgeId();
+
+      allow update: if isAdmin()
+                    || isLodgeAdminOf(resource.data.lodgeId)
+                    || (isSignedIn() && resource.data.authorId == request.auth.uid);
+
+      allow delete: if isAdmin() || isLodgeAdminOf(resource.data.lodgeId);
+    }
+
+    // ---- Configuração global (marca/branding da Grande Loja) ----
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

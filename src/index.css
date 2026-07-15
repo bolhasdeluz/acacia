@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Georgia", "Times New Roman", serif;
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+
+  --color-lodge-950: #060d1a;
+  --color-lodge-900: #0b1d33;
+  --color-lodge-800: #122a47;
+  --color-lodge-700: #1a3a5f;
+  --color-lodge-600: #244d78;
+  --color-lodge-100: #dbe6f2;
+  --color-lodge-50: #f2f6fb;
+
+  --color-gold-600: #a17f2e;
+  --color-gold-500: #c9a24b;
+  --color-gold-400: #d9bd75;
+  --color-gold-100: #f3e8cd;
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--color-lodge-50);
+    color: var(--color-lodge-950);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Pavimento mosaico — chequered floor motif used as a subtle section backdrop */
+.mosaico-bg {
+  background-image:
+    linear-gradient(45deg, rgba(11, 29, 51, 0.06) 25%, transparent 25%, transparent 75%, rgba(11, 29, 51, 0.06) 75%),
+    linear-gradient(45deg, rgba(11, 29, 51, 0.06) 25%, transparent 25%, transparent 75%, rgba(11, 29, 51, 0.06) 75%);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold-500), transparent);
+}
