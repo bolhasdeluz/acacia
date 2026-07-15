@@ -35,16 +35,35 @@ export interface AppUser {
 
 export type LodgeStatus = 'ativa' | 'inativa'
 
+/** Composição de gênero de uma loja ou Grande Loja. */
+export type LodgeGender = 'masculina' | 'feminina' | 'mista'
+
+/** Grande Loja / Potência (documento em grandLodges/{grandLodgeId}). Pode haver várias, cada uma com sua própria jurisdição. */
+export interface GrandLodge {
+  id: string
+  nome: string
+  sigla: string
+  tipo: LodgeGender
+  fundacao: Timestamp | null
+  sede: string
+  createdAt: Timestamp
+}
+
 /** Loja maçônica (documento em lodges/{lodgeId}). */
 export interface Lodge {
   id: string
   nome: string
   numero: string
   oriente: string
+  tipo: LodgeGender
+  grandLodgeId: string
   fundacao: Timestamp | null
   venerableId: string | null
   secretaryId: string | null
   status: LodgeStatus
+  /** Coordenadas para exibição no mapa de lojas. */
+  latitude: number | null
+  longitude: number | null
   createdAt: Timestamp
 }
 
@@ -105,13 +124,36 @@ export interface AgendaEvent {
   createdAt: Timestamp
 }
 
-/** Configuração global da plataforma (documento único config/global). */
+/** Configuração global da plataforma, compartilhada por todas as Grandes Lojas (documento único config/global). */
 export interface GlobalConfig {
-  nomeGrandeLoja: string
-  nomeGraoMestre: string
-  anoFundacao: string
+  nomePlataforma: string
   permitirAutoCadastro: boolean
   updatedAt: Timestamp | null
+}
+
+export type RelativeStatus = 'ativo' | 'inativo' | 'falecido'
+
+/** Grau de geração em relação ao membro, usado para posicionar o parente na árvore genealógica. */
+export type RelativeGeneration = 'ascendente' | 'mesma_geracao' | 'descendente'
+
+/**
+ * Ficha de um parente maçom de um membro (documento em users/{uid}/relatives/{relativeId}).
+ * Pode ou não corresponder a outro membro cadastrado na plataforma (linkedUserId).
+ */
+export interface FamilyRelative {
+  id: string
+  ownerUid: string
+  nome: string
+  parentesco: string
+  geracao: RelativeGeneration
+  linkedUserId: string | null
+  lodgeName: string | null
+  grauAtual: MasonicDegree | null
+  dataEntrada: Timestamp | null
+  status: RelativeStatus
+  dataFalecimento: Timestamp | null
+  observacoes: string
+  createdAt: Timestamp
 }
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -132,6 +174,18 @@ export const WORK_STATUS_LABELS: Record<WorkStatus, string> = {
   entregue: 'Entregue',
   apresentado: 'Apresentado',
   arquivado: 'Arquivado',
+}
+
+export const LODGE_GENDER_LABELS: Record<LodgeGender, string> = {
+  masculina: 'Masculina',
+  feminina: 'Feminina',
+  mista: 'Mista',
+}
+
+export const RELATIVE_STATUS_LABELS: Record<RelativeStatus, string> = {
+  ativo: 'Ativo',
+  inativo: 'Inativo',
+  falecido: 'Falecido',
 }
 
 /** Cargos com privilégios de administração dentro de uma loja específica. */

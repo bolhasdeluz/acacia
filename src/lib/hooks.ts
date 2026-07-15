@@ -9,7 +9,7 @@ import {
   type QueryConstraint,
 } from 'firebase/firestore'
 import { db } from '@/firebase'
-import type { AgendaEvent, AppUser, ForumPost, ForumThread, GlobalConfig, Lodge, Work } from '@/types'
+import type { AgendaEvent, AppUser, FamilyRelative, ForumPost, ForumThread, GlobalConfig, GrandLodge, Lodge, Work } from '@/types'
 
 function useCollectionQuery<T>(path: string, constraints: QueryConstraint[], deps: unknown[]) {
   const [data, setData] = useState<T[]>([])
@@ -113,6 +113,39 @@ export function useAgendaEvents(lodgeId: string | null | undefined) {
     lodgeId ? `lodges/${lodgeId}/events` : 'lodges/__none__/events',
     [orderBy('data', 'asc')],
     [lodgeId],
+  )
+}
+
+export function useGrandLodges() {
+  return useCollectionQuery<GrandLodge>('grandLodges', [orderBy('nome')], [])
+}
+
+export function useGrandLodge(grandLodgeId: string | null | undefined) {
+  const [grandLodge, setGrandLodge] = useState<GrandLodge | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!grandLodgeId) {
+      setGrandLodge(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    const unsubscribe = onSnapshot(doc(db, 'grandLodges', grandLodgeId), (snap) => {
+      setGrandLodge(snap.exists() ? ({ id: snap.id, ...snap.data() } as GrandLodge) : null)
+      setLoading(false)
+    })
+    return unsubscribe
+  }, [grandLodgeId])
+
+  return { grandLodge, loading }
+}
+
+export function useRelatives(uid: string | null | undefined) {
+  return useCollectionQuery<FamilyRelative>(
+    uid ? `users/${uid}/relatives` : 'users/__none__/relatives',
+    [orderBy('createdAt', 'asc')],
+    [uid],
   )
 }
 

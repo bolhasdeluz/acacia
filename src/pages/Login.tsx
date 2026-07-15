@@ -15,8 +15,8 @@ export function LoginPage() {
         <div className="mb-4 flex justify-center text-gold-400">
           <SquareCompassIcon className="h-14 w-14" />
         </div>
-        <h1 className="mb-1 font-serif text-2xl text-gold-400">{config?.nomeGrandeLoja ?? 'Grande Loja'}</h1>
-        <p className="mb-8 text-sm text-lodge-100/70">Plataforma das lojas, membros e trabalhos</p>
+        <h1 className="mb-1 font-serif text-2xl text-gold-400">{config?.nomePlataforma ?? 'Acácia'}</h1>
+        <p className="mb-8 text-sm text-lodge-100/70">Plataforma das Grandes Lojas, lojas, membros e trabalhos</p>
         <button
           onClick={() => signInWithGoogle()}
           className="flex w-full items-center justify-center gap-3 rounded bg-gold-500 px-4 py-3 text-sm font-semibold text-lodge-950 transition hover:bg-gold-400"

@@ -23,6 +23,14 @@
         { "fieldPath": "lodgeId", "order": "ASCENDING" },
         { "fieldPath": "nome", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "lodges",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "grandLodgeId", "order": "ASCENDING" },
+        { "fieldPath": "nome", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

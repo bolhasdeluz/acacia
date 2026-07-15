@@ -7,8 +7,10 @@ import { LoginPage } from '@/pages/Login'
 import { DashboardPage } from '@/pages/Dashboard'
 import { LodgesListPage } from '@/pages/lodges/LodgesListPage'
 import { LodgePage } from '@/pages/lodges/LodgePage'
+import { LodgesMapPage } from '@/pages/lodges/LodgesMapPage'
 import { MemberProfilePage } from '@/pages/members/MemberProfilePage'
 import { AdminLodgesPage } from '@/pages/admin/AdminLodges'
+import { AdminGrandLodgesPage } from '@/pages/admin/AdminGrandLodges'
 import { AdminMembersPage } from '@/pages/admin/AdminMembers'
 import { AdminSettingsPage } from '@/pages/admin/AdminSettings'
 
@@ -35,12 +37,21 @@ function App() {
                 <Route path="/" element={<DashboardPage />} />
                 <Route path="/lodges" element={<LodgesListPage />} />
                 <Route path="/lodges/:lodgeId" element={<LodgePage />} />
+                <Route path="/map" element={<LodgesMapPage />} />
                 <Route path="/members/:uid" element={<MemberProfilePage />} />
                 <Route
                   path="/admin/lodges"
                   element={
                     <RequireRole roles={['admin']}>
                       <AdminLodgesPage />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="/admin/grand-lodges"
+                  element={
+                    <RequireRole roles={['admin']}>
+                      <AdminGrandLodgesPage />
                     </RequireRole>
                   }
                 />

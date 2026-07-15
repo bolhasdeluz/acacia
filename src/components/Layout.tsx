@@ -26,6 +26,9 @@ export function Layout({ children }: { children: ReactNode }) {
           <NavLink to="/lodges" className={navLinkClass}>
             Lojas
           </NavLink>
+          <NavLink to="/map" className={navLinkClass}>
+            Mapa
+          </NavLink>
           {profile && profile.lodgeId && (
             <NavLink to={`/members/${profile.uid}`} className={navLinkClass}>
               Meu perfil
@@ -35,6 +38,9 @@ export function Layout({ children }: { children: ReactNode }) {
             <>
               <div className="gold-divider my-3" />
               <p className="px-3 text-xs tracking-widest text-gold-500/70 uppercase">Administração</p>
+              <NavLink to="/admin/grand-lodges" className={navLinkClass}>
+                Grandes Lojas
+              </NavLink>
               <NavLink to="/admin/lodges" className={navLinkClass}>
                 Gerenciar lojas
               </NavLink>

@@ -3,10 +3,11 @@ import { useParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useLodge, useMember, useWorks } from '@/lib/hooks'
 import { updateMemberProfile } from '@/lib/actions'
-import { DEGREE_LABELS, ROLE_LABELS } from '@/types'
+import { DEGREE_LABELS, ROLE_LABELS, isLodgeAdminRole } from '@/types'
 import { formatDate } from '@/lib/date'
 import { WorkList } from '@/components/WorkList'
 import { CreateWorkForm } from '@/components/CreateWorkForm'
+import { FamilyTreePanel } from '@/components/FamilyTreePanel'
 
 export function MemberProfilePage() {
   const { uid } = useParams<{ uid: string }>()
@@ -19,6 +20,10 @@ export function MemberProfilePage() {
   if (!member) return <p className="text-lodge-700">Membro não encontrado.</p>
 
   const isSelf = profile?.uid === member.uid
+  const canManageFamily =
+    isSelf ||
+    profile?.role === 'admin' ||
+    (isLodgeAdminRole(profile?.role ?? 'member') && profile?.lodgeId === member.lodgeId)
   const nextWork = works.find((w) => w.status === 'agendado' || w.status === 'entregue')
   const trabalhosEntregues = works.filter((w) => w.status === 'entregue' || w.status === 'apresentado').length
 
@@ -59,6 +64,8 @@ export function MemberProfilePage() {
         </div>}
         <WorkList works={works} emptyMessage="Nenhum trabalho registrado ainda." />
       </div>
+
+      <FamilyTreePanel uid={member.uid} memberName={member.nome} canManage={canManageFamily} />
     </div>
   )
 }

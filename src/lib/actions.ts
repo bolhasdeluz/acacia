@@ -2,6 +2,7 @@ import {
   addDoc,
   arrayUnion,
   collection,
+  deleteDoc,
   doc,
   increment,
   serverTimestamp,
@@ -12,31 +13,69 @@ import {
 import { db } from '@/firebase'
 import type {
   AgendaEventType,
+  FamilyRelative,
   GlobalConfig,
+  LodgeGender,
+  LodgeStatus,
   MasonicDegree,
+  RelativeGeneration,
+  RelativeStatus,
   Role,
   UserStatus,
   WorkStatus,
 } from '@/types'
 
+// ---- Grandes Lojas ----
+
+export async function createGrandLodge(input: { nome: string; sigla: string; tipo: LodgeGender; fundacao: Date | null; sede: string }) {
+  await addDoc(collection(db, 'grandLodges'), {
+    ...input,
+    createdAt: serverTimestamp(),
+  })
+}
+
+export async function updateGrandLodge(
+  grandLodgeId: string,
+  input: Partial<{ nome: string; sigla: string; tipo: LodgeGender; sede: string }>,
+) {
+  await updateDoc(doc(db, 'grandLodges', grandLodgeId), input)
+}
+
 // ---- Lojas ----
 
-export async function createLodge(input: { nome: string; numero: string; oriente: string; fundacao: Date | null }) {
+export async function createLodge(input: {
+  nome: string
+  numero: string
+  oriente: string
+  tipo: LodgeGender
+  grandLodgeId: string
+  fundacao: Date | null
+  latitude: number | null
+  longitude: number | null
+}) {
   await addDoc(collection(db, 'lodges'), {
-    nome: input.nome,
-    numero: input.numero,
-    oriente: input.oriente,
-    fundacao: input.fundacao,
+    ...input,
     venerableId: null,
     secretaryId: null,
-    status: 'ativa',
+    status: 'ativa' satisfies LodgeStatus,
     createdAt: serverTimestamp(),
   })
 }
 
 export async function updateLodge(
   lodgeId: string,
-  input: Partial<{ nome: string; numero: string; oriente: string; venerableId: string | null; secretaryId: string | null; status: 'ativa' | 'inativa' }>,
+  input: Partial<{
+    nome: string
+    numero: string
+    oriente: string
+    tipo: LodgeGender
+    grandLodgeId: string
+    latitude: number | null
+    longitude: number | null
+    venerableId: string | null
+    secretaryId: string | null
+    status: LodgeStatus
+  }>,
 ) {
   await updateDoc(doc(db, 'lodges', lodgeId), input)
 }
@@ -148,6 +187,38 @@ export async function createAgendaEvent(input: {
     ...input,
     createdAt: serverTimestamp(),
   })
+}
+
+// ---- Árvore genealógica (parentes maçons, inclusive inativos/falecidos) ----
+
+export async function addRelative(
+  ownerUid: string,
+  input: {
+    nome: string
+    parentesco: string
+    geracao: RelativeGeneration
+    linkedUserId: string | null
+    lodgeName: string | null
+    grauAtual: MasonicDegree | null
+    dataEntrada: Date | null
+    status: RelativeStatus
+    dataFalecimento: Date | null
+    observacoes: string
+  },
+) {
+  await addDoc(collection(db, 'users', ownerUid, 'relatives'), {
+    ownerUid,
+    ...input,
+    createdAt: serverTimestamp(),
+  })
+}
+
+export async function updateRelative(ownerUid: string, relativeId: string, input: Partial<Omit<FamilyRelative, 'id' | 'ownerUid' | 'createdAt'>>) {
+  await updateDoc(doc(db, 'users', ownerUid, 'relatives', relativeId), input)
+}
+
+export async function deleteRelative(ownerUid: string, relativeId: string) {
+  await deleteDoc(doc(db, 'users', ownerUid, 'relatives', relativeId))
 }
 
 // ---- Configuração global ----

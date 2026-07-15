@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
-import { useLodge, useMember, useMembers, useWorks } from '@/lib/hooks'
+import { useGrandLodge, useLodge, useMember, useMembers, useWorks } from '@/lib/hooks'
 import { isLodgeAdminRole } from '@/types'
 import { formatDate } from '@/lib/date'
 import { MembersPanel } from '@/components/MembersPanel'
@@ -9,6 +9,7 @@ import { ForumPanel } from '@/components/ForumPanel'
 import { AgendaPanel } from '@/components/AgendaPanel'
 import { WorkList } from '@/components/WorkList'
 import { CreateWorkForm } from '@/components/CreateWorkForm'
+import { LodgeGenderBadge } from '@/components/Badge'
 
 const TABS = ['Info', 'Membros', 'Fórum', 'Agenda', 'Trabalhos'] as const
 type Tab = (typeof TABS)[number]
@@ -21,6 +22,7 @@ export function LodgePage() {
   const { data: works } = useWorks({ lodgeId })
   const { member: venerable } = useMember(lodge?.venerableId)
   const { member: secretary } = useMember(lodge?.secretaryId)
+  const { grandLodge } = useGrandLodge(lodge?.grandLodgeId)
   const [tab, setTab] = useState<Tab>('Info')
 
   if (loading) return <p className="text-lodge-700">Carregando…</p>
@@ -32,9 +34,14 @@ export function LodgePage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs tracking-wide text-gold-600 uppercase">Loja nº {lodge.numero}</p>
+        <div className="flex items-center gap-2">
+          <p className="text-xs tracking-wide text-gold-600 uppercase">Loja nº {lodge.numero}</p>
+          <LodgeGenderBadge tipo={lodge.tipo} />
+        </div>
         <h1 className="font-serif text-2xl text-lodge-950">{lodge.nome}</h1>
-        <p className="text-sm text-lodge-700">{lodge.oriente}</p>
+        <p className="text-sm text-lodge-700">
+          {lodge.oriente} {grandLodge && <>· {grandLodge.nome}</>}
+        </p>
       </div>
 
       <div className="gold-divider" />
@@ -55,6 +62,7 @@ export function LodgePage() {
 
       {tab === 'Info' && (
         <div className="grid gap-4 md:grid-cols-2">
+          <InfoRow label="Grande Loja" value={grandLodge?.nome ?? '—'} />
           <InfoRow label="Fundação" value={formatDate(lodge.fundacao)} />
           <InfoRow label="Oriente" value={lodge.oriente} />
           <InfoRow label="Venerável Mestre" value={venerable?.nome ?? '—'} />

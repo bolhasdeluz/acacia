@@ -1,21 +1,18 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { useGlobalConfig } from '@/lib/hooks'
 import { updateGlobalConfig } from '@/lib/actions'
 
 export function AdminSettingsPage() {
   const { config, loading } = useGlobalConfig()
-  const [nomeGrandeLoja, setNomeGrandeLoja] = useState('')
-  const [nomeGraoMestre, setNomeGraoMestre] = useState('')
-  const [anoFundacao, setAnoFundacao] = useState('')
+  const [nomePlataforma, setNomePlataforma] = useState('')
   const [permitirAutoCadastro, setPermitirAutoCadastro] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
     if (!config) return
-    setNomeGrandeLoja(config.nomeGrandeLoja ?? '')
-    setNomeGraoMestre(config.nomeGraoMestre ?? '')
-    setAnoFundacao(config.anoFundacao ?? '')
+    setNomePlataforma(config.nomePlataforma ?? '')
     setPermitirAutoCadastro(config.permitirAutoCadastro ?? true)
   }, [config])
 
@@ -24,7 +21,7 @@ export function AdminSettingsPage() {
     setSaving(true)
     setSaved(false)
     try {
-      await updateGlobalConfig({ nomeGrandeLoja, nomeGraoMestre, anoFundacao, permitirAutoCadastro })
+      await updateGlobalConfig({ nomePlataforma, permitirAutoCadastro })
       setSaved(true)
     } finally {
       setSaving(false)
@@ -38,19 +35,18 @@ export function AdminSettingsPage() {
       <div>
         <h1 className="font-serif text-2xl text-lodge-950">Configurações da plataforma</h1>
         <p className="text-sm text-lodge-700">
-          Centraliza as configurações gerais da Grande Loja. Mais opções serão adicionadas aqui com o tempo.
+          Configurações gerais, válidas para todas as Grandes Lojas hospedadas aqui. Para dados de cada
+          potência (nome, sigla, tipo, sede), acesse{' '}
+          <Link to="/admin/grand-lodges" className="underline">
+            Grandes Lojas
+          </Link>
+          .
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-lodge-100 bg-white p-6">
-        <Field label="Nome da Grande Loja">
-          <input value={nomeGrandeLoja} onChange={(e) => setNomeGrandeLoja(e.target.value)} className="w-full rounded border border-lodge-100 px-3 py-2 text-sm" />
-        </Field>
-        <Field label="Grão-Mestre">
-          <input value={nomeGraoMestre} onChange={(e) => setNomeGraoMestre(e.target.value)} className="w-full rounded border border-lodge-100 px-3 py-2 text-sm" />
-        </Field>
-        <Field label="Ano de fundação">
-          <input value={anoFundacao} onChange={(e) => setAnoFundacao(e.target.value)} className="w-full rounded border border-lodge-100 px-3 py-2 text-sm" />
+        <Field label="Nome da plataforma">
+          <input value={nomePlataforma} onChange={(e) => setNomePlataforma(e.target.value)} className="w-full rounded border border-lodge-100 px-3 py-2 text-sm" />
         </Field>
         <label className="flex items-center gap-2 text-sm text-lodge-950">
           <input type="checkbox" checked={permitirAutoCadastro} onChange={(e) => setPermitirAutoCadastro(e.target.checked)} />

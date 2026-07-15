@@ -53,6 +53,19 @@ service cloud.firestore {
                         && request.resource.data.lodgeId == resource.data.lodgeId);
 
       allow delete: if isAdmin();
+
+      // Fichas de parentes maçons (árvore genealógica), inclusive falecidos/inativos.
+      match /relatives/{relativeId} {
+        allow read, write: if isAdmin()
+                            || request.auth.uid == uid
+                            || isLodgeAdminOf(get(/databases/$(database)/documents/users/$(uid)).data.lodgeId);
+      }
+    }
+
+    // ---- Grandes Lojas / Potências (podem existir várias, cada uma com suas lojas) ----
+    match /grandLodges/{grandLodgeId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // ---- Lojas ----
