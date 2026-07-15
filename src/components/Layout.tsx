@@ -8,19 +8,26 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'bg-gold-500 text-lodge-950 font-semibold' : 'text-lodge-100/80 hover:bg-lodge-800 hover:text-gold-400'
   }`
 
+const featuredLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `block rounded border px-3 py-2 text-sm font-medium transition ${
+    isActive
+      ? 'border-gold-500 bg-gold-500 text-lodge-950'
+      : 'border-gold-500/50 text-gold-400 hover:bg-gold-500 hover:text-lodge-950'
+  }`
+
 export function Layout({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth()
 
   return (
     <div className="flex min-h-screen bg-lodge-50">
       <aside className="mosaico-bg flex w-60 shrink-0 flex-col bg-lodge-950 p-4">
-        <Link to="/" className="mb-6 flex items-center gap-2 px-2 text-gold-400">
+        <Link to="/painel" className="mb-6 flex items-center gap-2 px-2 text-gold-400">
           <SquareCompassIcon />
           <span className="font-serif text-lg tracking-wide">Acácia</span>
         </Link>
         <div className="gold-divider mb-4" />
         <nav className="flex flex-col gap-1">
-          <NavLink to="/" end className={navLinkClass}>
+          <NavLink to="/painel" end className={navLinkClass}>
             Painel
           </NavLink>
           <NavLink to="/lodges" className={navLinkClass}>
@@ -34,6 +41,15 @@ export function Layout({ children }: { children: ReactNode }) {
               Meu perfil
             </NavLink>
           )}
+
+          <div className="gold-divider my-3" />
+          <NavLink to="/rede" className={featuredLinkClass}>
+            ★ Contrate um Irmão
+          </NavLink>
+          <NavLink to="/caridade" className={featuredLinkClass}>
+            ★ Obras de Caridade
+          </NavLink>
+
           {profile?.role === 'admin' && (
             <>
               <div className="gold-divider my-3" />
@@ -55,6 +71,9 @@ export function Layout({ children }: { children: ReactNode }) {
         </nav>
         <div className="mt-auto pt-4">
           <div className="gold-divider mb-4" />
+          <Link to="/" className="mb-2 block text-center text-xs text-lodge-100/60 hover:text-gold-400 hover:underline">
+            Ver site público
+          </Link>
           <button
             onClick={signOut}
             className="w-full rounded border border-gold-500/50 px-3 py-2 text-xs text-gold-400 transition hover:bg-gold-500 hover:text-lodge-950"

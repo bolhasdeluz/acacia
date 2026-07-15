@@ -7,7 +7,7 @@ export function LoginPage() {
   const { firebaseUser, loading, signInWithGoogle } = useAuth()
   const { config } = useGlobalConfig()
 
-  if (!loading && firebaseUser) return <Navigate to="/" replace />
+  if (!loading && firebaseUser) return <Navigate to="/painel" replace />
 
   return (
     <div className="mosaico-bg flex min-h-screen items-center justify-center bg-lodge-950 p-6">

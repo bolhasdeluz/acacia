@@ -68,9 +68,9 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // ---- Lojas ----
+    // ---- Lojas (diretório público: nome, número, cidade, tipo — sem dados de membros) ----
     match /lodges/{lodgeId} {
-      allow read: if isSignedIn();
+      allow read: if true;
       allow create: if isAdmin();
       allow update: if isAdmin() || isLodgeAdminOf(lodgeId);
       allow delete: if isAdmin();
@@ -112,7 +112,23 @@ service cloud.firestore {
       allow delete: if isAdmin() || isLodgeAdminOf(resource.data.lodgeId);
     }
 
-    // ---- Configuração global (marca/branding da Grande Loja) ----
+    // ---- Rede "Contrate um Irmão": um anúncio de serviço por membro ----
+    match /services/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == uid;
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+    }
+
+    // ---- Obras de caridade: doações, parcerias e campanhas ----
+    match /charityActions/{actionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.responsavelId == request.auth.uid;
+      allow update, delete: if isAdmin()
+                             || isLodgeAdminOf(resource.data.lodgeId)
+                             || (isSignedIn() && resource.data.responsavelId == request.auth.uid);
+    }
+
+    // ---- Configuração global (marca/branding, textos do site público) ----
     match /config/{docId} {
       allow read: if true;
       allow write: if isAdmin();

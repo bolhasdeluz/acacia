@@ -9,7 +9,19 @@ import {
   type QueryConstraint,
 } from 'firebase/firestore'
 import { db } from '@/firebase'
-import type { AgendaEvent, AppUser, FamilyRelative, ForumPost, ForumThread, GlobalConfig, GrandLodge, Lodge, Work } from '@/types'
+import type {
+  AgendaEvent,
+  AppUser,
+  CharityAction,
+  FamilyRelative,
+  ForumPost,
+  ForumThread,
+  GlobalConfig,
+  GrandLodge,
+  Lodge,
+  ServiceListing,
+  Work,
+} from '@/types'
 
 function useCollectionQuery<T>(path: string, constraints: QueryConstraint[], deps: unknown[]) {
   const [data, setData] = useState<T[]>([])
@@ -147,6 +159,36 @@ export function useRelatives(uid: string | null | undefined) {
     [orderBy('createdAt', 'asc')],
     [uid],
   )
+}
+
+export function useServices() {
+  return useCollectionQuery<ServiceListing>('services', [where('ativo', '==', true), orderBy('createdAt', 'desc')], [])
+}
+
+export function useMyService(uid: string | null | undefined) {
+  const [service, setService] = useState<ServiceListing | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!uid) {
+      setService(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    const unsubscribe = onSnapshot(doc(db, 'services', uid), (snap) => {
+      setService(snap.exists() ? (snap.data() as ServiceListing) : null)
+      setLoading(false)
+    })
+    return unsubscribe
+  }, [uid])
+
+  return { service, loading }
+}
+
+export function useCharityActions(lodgeId?: string | null) {
+  const constraints: QueryConstraint[] = lodgeId ? [where('lodgeId', '==', lodgeId), orderBy('data', 'desc')] : [orderBy('data', 'desc')]
+  return useCollectionQuery<CharityAction>('charityActions', constraints, [lodgeId])
 }
 
 export function useGlobalConfig() {

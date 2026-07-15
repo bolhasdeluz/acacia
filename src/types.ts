@@ -128,6 +128,12 @@ export interface AgendaEvent {
 export interface GlobalConfig {
   nomePlataforma: string
   permitirAutoCadastro: boolean
+  /** Textos e contatos exibidos no site público, antes do login. */
+  sobreTexto: string
+  dedicatoriaTexto: string
+  emailContato: string
+  telefoneContato: string
+  enderecoContato: string
   updatedAt: Timestamp | null
 }
 
@@ -154,6 +160,47 @@ export interface FamilyRelative {
   dataFalecimento: Timestamp | null
   observacoes: string
   createdAt: Timestamp
+}
+
+/**
+ * Anúncio de serviço de um membro, para a rede "Contrate um Irmão"
+ * (documento em services/{uid} — um anúncio por membro).
+ */
+export interface ServiceListing {
+  uid: string
+  nome: string
+  fotoUrl: string | null
+  lodgeId: string | null
+  categoria: string
+  titulo: string
+  descricao: string
+  contato: string
+  ativo: boolean
+  createdAt: Timestamp
+  updatedAt: Timestamp
+}
+
+export type CharityActionType = 'doacao' | 'parceria' | 'campanha'
+
+/** Registro de uma ação de caridade: doação, parceria ou campanha (documento em charityActions/{id}). */
+export interface CharityAction {
+  id: string
+  titulo: string
+  organizacao: string
+  tipo: CharityActionType
+  descricao: string
+  valor: number | null
+  data: Timestamp
+  lodgeId: string | null
+  responsavelId: string
+  responsavelNome: string
+  createdAt: Timestamp
+}
+
+export const CHARITY_ACTION_TYPE_LABELS: Record<CharityActionType, string> = {
+  doacao: 'Doação',
+  parceria: 'Parceria',
+  campanha: 'Campanha',
 }
 
 export const ROLE_LABELS: Record<Role, string> = {

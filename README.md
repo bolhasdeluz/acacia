@@ -24,6 +24,29 @@ com `role: 'member'` e `status: 'pendente'`, sem loja vinculada. Um admin (ou
 secretário/venerável, para associar à própria loja) precisa aprovar o cadastro
 em **Gerenciar membros**, escolhendo a loja e ativando o status.
 
+## Site público
+
+Antes de logar, qualquer visitante encontra um site institucional (fora do
+login): **Início** (`/`), **Sobre Nós** (`/sobre`), **Dedicatória**
+(`/dedicatoria`), **Serviços** (`/servicos`), **Membros** (`/membros`) e
+**Contato** (`/contato`). Os textos de Sobre Nós, Dedicatória e os dados de
+contato são editáveis pelo admin em `/admin/settings`. A página Membros lista
+publicamente as lojas filiadas (nome, número, cidade, tipo) — dados pessoais
+de membros continuam restritos à área logada.
+
+A área interna (login necessário) fica a partir de `/painel`.
+
+## Rede entre membros
+
+- **Contrate um Irmão** (`/rede`) — cada membro pode anunciar seu serviço
+  profissional (categoria, título, descrição, contato). Todos os membros
+  logados veem os anúncios ativos e podem entrar em contato diretamente.
+- **Obras de Caridade** (`/caridade`) — registro coletivo de doações,
+  parcerias e campanhas: qual ONG ou centro foi apoiado, valor (opcional),
+  data e responsável. Visível a todos os membros logados.
+
+Ambas aparecem destacadas ("★") no menu lateral da área interna.
+
 ## Modelo de dados (Firestore)
 
 - `grandLodges/{grandLodgeId}` — Grande Loja / potência: nome, sigla, tipo
@@ -39,14 +62,21 @@ em **Gerenciar membros**, escolhendo a loja e ativando o status.
     sem conta na plataforma entram como registro histórico mesmo assim.
 - `lodges/{lodgeId}` — loja: nome, número, oriente, tipo (`masculina` |
   `feminina` | `mista`), Grande Loja à qual pertence, fundação, venerável,
-  secretário, status, latitude/longitude (para o mapa).
+  secretário, status, latitude/longitude (para o mapa). Leitura pública
+  (usada na página `/membros` do site institucional) — subcoleções de fórum
+  e agenda continuam restritas aos membros da própria loja.
 - `lodges/{lodgeId}/forumThreads/{threadId}/posts/{postId}` — fórum por loja.
 - `lodges/{lodgeId}/events/{eventId}` — agenda por loja.
 - `works/{workId}` — trabalhos, com `authorId` e `lodgeId`. A mesma coleção é
   consultada de três formas (funil): pelo autor (perfil do membro), pela loja
   (aba "Trabalhos" da loja) e pela Grande Loja (painel do admin, todas as lojas).
 - `config/global` — configurações gerais da plataforma (nome, permitir
-  auto-cadastro), válidas para todas as Grandes Lojas hospedadas aqui.
+  auto-cadastro, textos do site público, contato), válidas para todas as
+  Grandes Lojas hospedadas aqui.
+- `services/{uid}` — anúncio de serviço de um membro na rede "Contrate um
+  Irmão" (um anúncio por membro).
+- `charityActions/{id}` — registro de uma ação de caridade (doação, parceria
+  ou campanha): organização apoiada, valor, data, responsável.
 
 ## Mapa das lojas
 

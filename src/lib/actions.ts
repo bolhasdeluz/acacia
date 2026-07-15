@@ -13,6 +13,7 @@ import {
 import { db } from '@/firebase'
 import type {
   AgendaEventType,
+  CharityActionType,
   FamilyRelative,
   GlobalConfig,
   LodgeGender,
@@ -219,6 +220,55 @@ export async function updateRelative(ownerUid: string, relativeId: string, input
 
 export async function deleteRelative(ownerUid: string, relativeId: string) {
   await deleteDoc(doc(db, 'users', ownerUid, 'relatives', relativeId))
+}
+
+// ---- Rede "Contrate um Irmão" ----
+
+export async function upsertServiceListing(
+  uid: string,
+  input: {
+    nome: string
+    fotoUrl: string | null
+    lodgeId: string | null
+    categoria: string
+    titulo: string
+    descricao: string
+    contato: string
+    ativo: boolean
+  },
+) {
+  await setDoc(
+    doc(db, 'services', uid),
+    { uid, ...input, createdAt: serverTimestamp(), updatedAt: serverTimestamp() },
+    { merge: true },
+  )
+}
+
+export async function deleteServiceListing(uid: string) {
+  await deleteDoc(doc(db, 'services', uid))
+}
+
+// ---- Obras de caridade ----
+
+export async function createCharityAction(input: {
+  titulo: string
+  organizacao: string
+  tipo: CharityActionType
+  descricao: string
+  valor: number | null
+  data: Date
+  lodgeId: string | null
+  responsavelId: string
+  responsavelNome: string
+}) {
+  await addDoc(collection(db, 'charityActions'), {
+    ...input,
+    createdAt: serverTimestamp(),
+  })
+}
+
+export async function deleteCharityAction(actionId: string) {
+  await deleteDoc(doc(db, 'charityActions', actionId))
 }
 
 // ---- Configuração global ----
