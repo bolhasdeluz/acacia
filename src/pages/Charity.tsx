@@ -25,7 +25,7 @@ export function CharityPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-serif text-2xl text-lodge-950">Obras de Caridade</h1>
           <p className="text-sm text-lodge-700">Doações, parcerias e campanhas que as lojas realizam — ONGs e centros que apoiamos.</p>
@@ -78,9 +78,9 @@ function Stat({ label, value }: { label: string; value: string }) {
 function ActionRow({ action, lodgeName, canDelete }: { action: CharityAction; lodgeName?: string; canDelete: boolean }) {
   return (
     <li className="rounded-lg border border-lodge-100 bg-white p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="mb-1 flex items-center gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="mb-1 flex flex-wrap items-center gap-2">
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${TYPE_STYLES[action.tipo]}`}>
               {CHARITY_ACTION_TYPE_LABELS[action.tipo]}
             </span>
@@ -93,7 +93,7 @@ function ActionRow({ action, lodgeName, canDelete }: { action: CharityAction; lo
             {lodgeName && <> · {lodgeName}</>}
           </p>
         </div>
-        <div className="text-right">
+        <div className="shrink-0 text-right">
           {action.valor != null && (
             <p className="font-serif text-lg text-lodge-950">{action.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
           )}

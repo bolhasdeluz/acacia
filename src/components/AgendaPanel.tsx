@@ -22,12 +22,12 @@ export function AgendaPanel({ lodgeId, canManage }: { lodgeId: string; canManage
       ) : (
         <ul className="divide-y divide-lodge-100 rounded-lg border border-lodge-100 bg-white">
           {events.map((event) => (
-            <li key={event.id} className="flex items-start justify-between px-4 py-3">
-              <div>
+            <li key={event.id} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
+              <div className="min-w-0">
                 <p className="font-medium text-lodge-950">{event.titulo}</p>
                 {event.descricao && <p className="text-sm text-lodge-700/70">{event.descricao}</p>}
               </div>
-              <div className="text-right text-xs">
+              <div className="shrink-0 text-right text-xs">
                 <span className="rounded-full bg-lodge-100 px-2 py-0.5 text-lodge-700">{TYPE_LABELS[event.tipo]}</span>
                 <p className="mt-1 text-lodge-700">{formatDate(event.data)}</p>
               </div>

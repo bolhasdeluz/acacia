@@ -46,12 +46,12 @@ export function LodgePage() {
 
       <div className="gold-divider" />
 
-      <nav className="flex gap-1 border-b border-lodge-100">
+      <nav className="flex gap-1 overflow-x-auto border-b border-lodge-100">
         {TABS.map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`px-4 py-2 text-sm ${
+            className={`shrink-0 px-4 py-2 text-sm whitespace-nowrap ${
               tab === t ? 'border-b-2 border-gold-500 font-semibold text-lodge-950' : 'text-lodge-700 hover:text-lodge-950'
             }`}
           >

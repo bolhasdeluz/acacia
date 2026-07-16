@@ -96,14 +96,14 @@ function MyListingForm({
 
   if (!editing && service) {
     return (
-      <div className="flex items-center justify-between rounded-lg border border-gold-500/40 bg-gold-100/30 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold-500/40 bg-gold-100/30 p-4">
         <div>
           <p className="text-sm text-lodge-800">
             Seu anúncio: <strong>{service.titulo}</strong> ({service.categoria}){' '}
             {!service.ativo && <span className="text-lodge-700/60">— inativo</span>}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           <button onClick={() => setEditing(true)} className="rounded border border-gold-600 px-3 py-1 text-xs text-gold-600 hover:bg-gold-500 hover:text-lodge-950">
             Editar
           </button>

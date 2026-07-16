@@ -97,7 +97,7 @@ function GrandLodgeCard({ grandLodge, lodgeCount }: { grandLodge: GrandLodge; lo
 
   return (
     <div className="rounded-lg border border-lodge-100 bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-serif text-lg text-lodge-950">
             {grandLodge.nome} {grandLodge.sigla && <span className="text-sm text-lodge-700">({grandLodge.sigla})</span>}

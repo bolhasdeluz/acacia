@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { ROLE_LABELS } from '@/types'
@@ -17,6 +17,7 @@ const featuredLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 export function Layout({ children }: { children: ReactNode }) {
   const { profile, signOut, demoMode } = useAuth()
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
     <div className={`flex min-h-screen bg-lodge-50 ${demoMode ? 'pt-7' : ''}`}>
@@ -25,13 +26,48 @@ export function Layout({ children }: { children: ReactNode }) {
           Modo demonstração — dados fictícios, nada é salvo permanentemente
         </div>
       )}
-      <aside className="mosaico-bg flex w-60 shrink-0 flex-col bg-lodge-950 p-4">
-        <Link to="/painel" className="mb-6 flex items-center gap-2 px-2 text-gold-400">
-          <SquareCompassIcon />
-          <span className="font-serif text-lg tracking-wide">Acácia</span>
+
+      {/* Barra superior mobile */}
+      <div
+        className={`fixed inset-x-0 z-20 flex items-center justify-between bg-lodge-950 px-4 py-3 md:hidden ${demoMode ? 'top-7' : 'top-0'}`}
+      >
+        <button onClick={() => setMobileOpen(true)} aria-label="Abrir menu" className="text-gold-400">
+          <MenuIcon />
+        </button>
+        <Link to="/painel" className="flex items-center gap-2 text-gold-400">
+          <SquareCompassIcon className="h-6 w-6" />
+          <span className="font-serif text-base tracking-wide">Acácia</span>
         </Link>
+        {profile?.fotoUrl ? (
+          <img src={profile.fotoUrl} alt="" className="h-8 w-8 rounded-full border border-gold-500" />
+        ) : (
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-lodge-800 text-xs text-gold-400">
+            {profile?.nome.charAt(0).toUpperCase()}
+          </div>
+        )}
+      </div>
+
+      {/* Fundo escurecido ao abrir o menu mobile */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+      )}
+
+      <aside
+        className={`mosaico-bg fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col overflow-y-auto bg-lodge-950 p-4 transition-transform duration-200 md:static md:z-auto md:w-60 md:translate-x-0 ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="mb-6 flex items-center justify-between px-2">
+          <Link to="/painel" className="flex items-center gap-2 text-gold-400" onClick={() => setMobileOpen(false)}>
+            <SquareCompassIcon />
+            <span className="font-serif text-lg tracking-wide">Acácia</span>
+          </Link>
+          <button onClick={() => setMobileOpen(false)} aria-label="Fechar menu" className="text-gold-400 md:hidden">
+            <CloseIcon />
+          </button>
+        </div>
         <div className="gold-divider mb-4" />
-        <nav className="flex flex-col gap-1">
+        <nav className="flex flex-col gap-1" onClick={() => setMobileOpen(false)}>
           <NavLink to="/painel" end className={navLinkClass}>
             Painel
           </NavLink>
@@ -88,8 +124,8 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-h-screen flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-lodge-100 bg-white px-6 py-3">
+      <div className="flex min-h-screen flex-1 flex-col pt-14 md:pt-0">
+        <header className="hidden items-center justify-between border-b border-lodge-100 bg-white px-6 py-3 md:flex">
           <div />
           {profile && (
             <div className="flex items-center gap-3">
@@ -107,7 +143,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           )}
         </header>
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-4 md:p-6">{children}</main>
       </div>
     </div>
   )
@@ -119,6 +155,22 @@ export function SquareCompassIcon({ className = 'h-7 w-7' }: { className?: strin
       <path d="M12 46 L32 14 L52 46" />
       <path d="M20 46 L32 24 L44 46" />
       <circle cx="32" cy="30" r="3" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+function MenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M3 6h18M3 12h18M3 18h18" />
+    </svg>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   )
 }

@@ -13,7 +13,7 @@ export function AdminLodgesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-serif text-2xl text-lodge-950">Gerenciar lojas</h1>
         <Link to="/admin/grand-lodges" className="text-sm text-gold-600 underline">
           Gerenciar Grandes Lojas →
@@ -153,12 +153,12 @@ function LodgeAdminCard({ lodge, grandLodges }: { lodge: Lodge; grandLodges: { i
 
   return (
     <div className="rounded-lg border border-lodge-100 bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-serif text-lg text-lodge-950">
             {lodge.nome} <span className="text-sm text-lodge-700">nº {lodge.numero}</span>
           </p>
-          <p className="mt-1 flex items-center gap-2 text-xs text-lodge-700/70">
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-lodge-700/70">
             <LodgeGenderBadge tipo={lodge.tipo} />
             {lodge.oriente} · fundada em {formatDate(lodge.fundacao)} · {members.length} membro(s)
           </p>

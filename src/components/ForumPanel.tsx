@@ -23,13 +23,13 @@ export function ForumPanel({ lodgeId }: { lodgeId: string }) {
             <li key={thread.id}>
               <button
                 onClick={() => setActiveThread(thread.id)}
-                className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-lodge-50"
+                className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-3 text-left hover:bg-lodge-50"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="font-medium text-lodge-950">{thread.titulo}</p>
                   <p className="text-xs text-lodge-700/70">por {thread.authorName}</p>
                 </div>
-                <div className="text-right text-xs text-lodge-700/70">
+                <div className="shrink-0 text-right text-xs text-lodge-700/70">
                   <p>{thread.repliesCount} resposta(s)</p>
                   <p>{formatDate(thread.lastReplyAt)}</p>
                 </div>
