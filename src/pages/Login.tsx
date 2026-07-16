@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobalConfig } from '@/lib/hooks'
@@ -27,8 +28,63 @@ export function LoginPage() {
         <p className="mt-6 text-xs text-lodge-100/50">
           Acesso restrito a membros convidados. Após o primeiro acesso, aguarde a vinculação à sua loja.
         </p>
+
+        <DemoPasswordLogin />
       </div>
     </div>
+  )
+}
+
+function DemoPasswordLogin() {
+  const { signInDemo } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    setLoading(true)
+    setError(false)
+    try {
+      const ok = await signInDemo(password)
+      if (!ok) setError(true)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} className="mt-4 text-xs text-lodge-100/40 hover:text-gold-400 hover:underline">
+        Ainda sem Google configurado? Acesso provisório por senha
+      </button>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-4 space-y-2 border-t border-gold-500/20 pt-4 text-left">
+      <label className="block text-xs text-lodge-100/60">Senha de acesso provisório</label>
+      <input
+        type="password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        className="w-full rounded border border-gold-500/30 bg-lodge-950 px-3 py-2 text-sm text-lodge-100"
+        autoFocus
+      />
+      {error && <p className="text-xs text-red-400">Senha incorreta.</p>}
+      <button
+        type="submit"
+        disabled={loading}
+        className="w-full rounded border border-gold-500/50 px-3 py-2 text-sm text-gold-400 transition hover:bg-gold-500 hover:text-lodge-950 disabled:opacity-50"
+      >
+        {loading ? 'Entrando…' : 'Entrar provisoriamente'}
+      </button>
+      <p className="text-xs text-lodge-100/40">
+        Acesso temporário sem Google, apenas enquanto o login definitivo não está configurado. Remova este
+        botão do código assim que o login com Google estiver pronto.
+      </p>
+    </form>
   )
 }
 

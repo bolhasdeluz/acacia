@@ -113,6 +113,27 @@ sem conta na plataforma.
    firebase deploy --only firestore:rules,firestore:indexes --project <seu-projeto>
    ```
 
+### Acesso provisório sem Google (senha "sistema")
+
+Enquanto o provedor Google não estiver configurado, a tela de login tem um
+link "Ainda sem Google configurado? Acesso provisório por senha" que faz
+login anônimo no Firebase (senha fixa: `sistema`). **Isso não é segurança
+real** — é só uma barreira contra acesso casual; quem entra por aqui vira uma
+conta comum (`role: 'member'`, `status: 'pendente'`), sujeita às mesmas
+Regras de Segurança de qualquer membro. Ainda assim, só funciona depois que:
+
+1. O projeto Firebase existir (passo 1 acima).
+2. O Firestore estiver criado (passo 3 acima).
+3. Em **Authentication → Sign-in method**, o provedor **Anônimo** estiver
+   habilitado (é só ativar — não precisa de tela de consentimento OAuth como
+   o Google, por isso é mais rápido para destravar um primeiro acesso).
+4. As variáveis de ambiente estiverem configuradas (local ou Cloudflare Pages).
+
+Sem um projeto Firebase real, a senha sozinha não faz nada aparecer — o app
+carrega mas nenhuma tela com dados funciona. Remova o botão de
+`src/pages/Login.tsx` (`DemoPasswordLogin`) assim que o login com Google
+estiver configurado e não for mais necessário.
+
 ### Criando o primeiro administrador
 
 Por segurança, ninguém pode se autopromover a `admin` pelo app (as regras do
@@ -161,6 +182,10 @@ npm run dev
   painel do Cloudflare Pages (Settings → Environment variables).
 - `public/_redirects` já garante que todas as rotas do React Router caiam em
   `index.html` (SPA), evitando 404 em `/lodges/:id`, `/members/:uid` etc.
+- **Sem as variáveis de ambiente do Firebase configuradas, o site abre mas
+  trava** (erro `auth/invalid-api-key`) assim que tenta carregar qualquer
+  dado. É preciso ter um projeto Firebase real (mesmo que só com Firestore e
+  o provedor Anônimo habilitados) antes do deploy fazer sentido.
 
 ## Scripts
 
