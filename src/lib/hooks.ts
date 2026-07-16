@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   collection,
   doc,
@@ -9,6 +9,7 @@ import {
   type QueryConstraint,
 } from 'firebase/firestore'
 import { db } from '@/firebase'
+import { EMPTY_ARRAY, demoStore } from '@/lib/demoStore'
 import type {
   AgendaEvent,
   AppUser,
@@ -28,6 +29,10 @@ function useCollectionQuery<T>(path: string, constraints: QueryConstraint[], dep
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!db || demoStore.isActive()) {
+      setLoading(false)
+      return
+    }
     setLoading(true)
     const q = query(collection(db, path), ...constraints)
     const unsubscribe = onSnapshot(q, (snap) => {
@@ -41,55 +46,61 @@ function useCollectionQuery<T>(path: string, constraints: QueryConstraint[], dep
   return { data, loading }
 }
 
+function useDocQuery<T>(path: string[] | null): { data: T | null; loading: boolean } {
+  const [data, setData] = useState<T | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!path || !db || demoStore.isActive()) {
+      setData(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    const unsubscribe = onSnapshot(doc(db, path[0], ...path.slice(1)), (snap) => {
+      setData(snap.exists() ? ({ id: snap.id, ...snap.data() } as T) : null)
+      setLoading(false)
+    })
+    return unsubscribe
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, path ?? [])
+
+  return { data, loading }
+}
+
 export function useLodges() {
-  return useCollectionQuery<Lodge>('lodges', [orderBy('nome')], [])
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getLodges)
+  const real = useCollectionQuery<Lodge>('lodges', [orderBy('nome')], [])
+  return demoMode ? { data: demoData, loading: false } : real
 }
 
 export function useLodge(lodgeId: string | null | undefined) {
-  const [lodge, setLodge] = useState<Lodge | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    if (!lodgeId) {
-      setLodge(null)
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    const unsubscribe = onSnapshot(doc(db, 'lodges', lodgeId), (snap) => {
-      setLodge(snap.exists() ? ({ id: snap.id, ...snap.data() } as Lodge) : null)
-      setLoading(false)
-    })
-    return unsubscribe
-  }, [lodgeId])
-
-  return { lodge, loading }
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getLodges)
+  const real = useDocQuery<Lodge>(lodgeId ? ['lodges', lodgeId] : null)
+  if (demoMode) return { lodge: demoData.find((l) => l.id === lodgeId) ?? null, loading: false }
+  return { lodge: real.data, loading: real.loading }
 }
 
 export function useMembers(lodgeId?: string | null) {
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getUsers)
   const constraints: QueryConstraint[] = lodgeId ? [where('lodgeId', '==', lodgeId), orderBy('nome')] : [orderBy('nome')]
-  return useCollectionQuery<AppUser>('users', constraints, [lodgeId])
+  const real = useCollectionQuery<AppUser>('users', constraints, [lodgeId])
+  if (demoMode) {
+    const data = lodgeId ? demoData.filter((u) => u.lodgeId === lodgeId) : demoData
+    return { data, loading: false }
+  }
+  return real
 }
 
 export function useMember(uid: string | null | undefined) {
-  const [member, setMember] = useState<AppUser | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    if (!uid) {
-      setMember(null)
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    const unsubscribe = onSnapshot(doc(db, 'users', uid), (snap) => {
-      setMember(snap.exists() ? (snap.data() as AppUser) : null)
-      setLoading(false)
-    })
-    return unsubscribe
-  }, [uid])
-
-  return { member, loading }
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getUsers)
+  const real = useDocQuery<AppUser>(uid ? ['users', uid] : null)
+  if (demoMode) return { member: demoData.find((u) => u.uid === uid) ?? null, loading: false }
+  return { member: real.data, loading: real.loading }
 }
 
 interface WorksFilter {
@@ -98,104 +109,119 @@ interface WorksFilter {
 }
 
 export function useWorks(filter: WorksFilter = {}) {
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getWorks)
   const constraints: QueryConstraint[] = [orderBy('createdAt', 'desc')]
   if (filter.lodgeId) constraints.unshift(where('lodgeId', '==', filter.lodgeId))
   if (filter.authorId) constraints.unshift(where('authorId', '==', filter.authorId))
-  return useCollectionQuery<Work>('works', constraints, [filter.lodgeId, filter.authorId])
+  const real = useCollectionQuery<Work>('works', constraints, [filter.lodgeId, filter.authorId])
+  if (demoMode) {
+    let data = demoData
+    if (filter.lodgeId) data = data.filter((w) => w.lodgeId === filter.lodgeId)
+    if (filter.authorId) data = data.filter((w) => w.authorId === filter.authorId)
+    return { data, loading: false }
+  }
+  return real
 }
 
 export function useForumThreads(lodgeId: string | null | undefined) {
-  return useCollectionQuery<ForumThread>(
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, () => (lodgeId ? demoStore.getForumThreads(lodgeId) : EMPTY_ARRAY))
+  const real = useCollectionQuery<ForumThread>(
     lodgeId ? `lodges/${lodgeId}/forumThreads` : 'lodges/__none__/forumThreads',
     [orderBy('lastReplyAt', 'desc')],
     [lodgeId],
   )
+  return demoMode ? { data: demoData, loading: false } : real
 }
 
 export function useForumPosts(lodgeId: string | null | undefined, threadId: string | null | undefined) {
-  return useCollectionQuery<ForumPost>(
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, () => (lodgeId && threadId ? demoStore.getForumPosts(lodgeId, threadId) : EMPTY_ARRAY))
+  const real = useCollectionQuery<ForumPost>(
     lodgeId && threadId ? `lodges/${lodgeId}/forumThreads/${threadId}/posts` : 'lodges/__none__/posts',
     [orderBy('createdAt', 'asc')],
     [lodgeId, threadId],
   )
+  return demoMode ? { data: demoData, loading: false } : real
 }
 
 export function useAgendaEvents(lodgeId: string | null | undefined) {
-  return useCollectionQuery<AgendaEvent>(
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, () => (lodgeId ? demoStore.getAgendaEvents(lodgeId) : EMPTY_ARRAY))
+  const real = useCollectionQuery<AgendaEvent>(
     lodgeId ? `lodges/${lodgeId}/events` : 'lodges/__none__/events',
     [orderBy('data', 'asc')],
     [lodgeId],
   )
+  return demoMode ? { data: demoData, loading: false } : real
 }
 
 export function useGrandLodges() {
-  return useCollectionQuery<GrandLodge>('grandLodges', [orderBy('nome')], [])
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getGrandLodges)
+  const real = useCollectionQuery<GrandLodge>('grandLodges', [orderBy('nome')], [])
+  return demoMode ? { data: demoData, loading: false } : real
 }
 
 export function useGrandLodge(grandLodgeId: string | null | undefined) {
-  const [grandLodge, setGrandLodge] = useState<GrandLodge | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    if (!grandLodgeId) {
-      setGrandLodge(null)
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    const unsubscribe = onSnapshot(doc(db, 'grandLodges', grandLodgeId), (snap) => {
-      setGrandLodge(snap.exists() ? ({ id: snap.id, ...snap.data() } as GrandLodge) : null)
-      setLoading(false)
-    })
-    return unsubscribe
-  }, [grandLodgeId])
-
-  return { grandLodge, loading }
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getGrandLodges)
+  const real = useDocQuery<GrandLodge>(grandLodgeId ? ['grandLodges', grandLodgeId] : null)
+  if (demoMode) return { grandLodge: demoData.find((gl) => gl.id === grandLodgeId) ?? null, loading: false }
+  return { grandLodge: real.data, loading: real.loading }
 }
 
 export function useRelatives(uid: string | null | undefined) {
-  return useCollectionQuery<FamilyRelative>(
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, () => (uid ? demoStore.getRelatives(uid) : EMPTY_ARRAY))
+  const real = useCollectionQuery<FamilyRelative>(
     uid ? `users/${uid}/relatives` : 'users/__none__/relatives',
     [orderBy('createdAt', 'asc')],
     [uid],
   )
+  return demoMode ? { data: demoData, loading: false } : real
 }
 
 export function useServices() {
-  return useCollectionQuery<ServiceListing>('services', [where('ativo', '==', true), orderBy('createdAt', 'desc')], [])
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getServices)
+  const real = useCollectionQuery<ServiceListing>('services', [where('ativo', '==', true), orderBy('createdAt', 'desc')], [])
+  if (demoMode) return { data: demoData.filter((s) => s.ativo), loading: false }
+  return real
 }
 
 export function useMyService(uid: string | null | undefined) {
-  const [service, setService] = useState<ServiceListing | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    if (!uid) {
-      setService(null)
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    const unsubscribe = onSnapshot(doc(db, 'services', uid), (snap) => {
-      setService(snap.exists() ? (snap.data() as ServiceListing) : null)
-      setLoading(false)
-    })
-    return unsubscribe
-  }, [uid])
-
-  return { service, loading }
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getServices)
+  const real = useDocQuery<ServiceListing>(uid ? ['services', uid] : null)
+  if (demoMode) return { service: demoData.find((s) => s.uid === uid) ?? null, loading: false }
+  return { service: real.data, loading: real.loading }
 }
 
 export function useCharityActions(lodgeId?: string | null) {
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getCharityActions)
   const constraints: QueryConstraint[] = lodgeId ? [where('lodgeId', '==', lodgeId), orderBy('data', 'desc')] : [orderBy('data', 'desc')]
-  return useCollectionQuery<CharityAction>('charityActions', constraints, [lodgeId])
+  const real = useCollectionQuery<CharityAction>('charityActions', constraints, [lodgeId])
+  if (demoMode) {
+    const data = lodgeId ? demoData.filter((a) => a.lodgeId === lodgeId) : demoData
+    return { data, loading: false }
+  }
+  return real
 }
 
 export function useGlobalConfig() {
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoData = useSyncExternalStore(demoStore.subscribe, demoStore.getConfig)
   const [config, setConfig] = useState<GlobalConfig | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!db || demoStore.isActive()) {
+      setLoading(false)
+      return
+    }
     const unsubscribe = onSnapshot(doc(db, 'config', 'global'), (snap) => {
       setConfig(snap.exists() ? (snap.data() as GlobalConfig) : null)
       setLoading(false)
@@ -203,5 +229,5 @@ export function useGlobalConfig() {
     return unsubscribe
   }, [])
 
-  return { config, loading }
+  return demoMode ? { config: demoData, loading: false } : { config, loading }
 }

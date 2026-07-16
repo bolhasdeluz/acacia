@@ -1,15 +1,17 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { onAuthStateChanged, signInAnonymously, signInWithPopup, signOut as firebaseSignOut, type User } from 'firebase/auth'
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut, type User } from 'firebase/auth'
 import { doc, getDoc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore'
 import { auth, db, googleProvider } from '@/firebase'
+import { DEMO_ADMIN_UID } from '@/lib/demoData'
+import { demoStore } from '@/lib/demoStore'
 import type { AppUser } from '@/types'
 
 /**
- * Senha provisória para login sem Google, enquanto o provedor Google ainda não
- * está configurado no projeto Firebase. Não é um mecanismo de segurança real —
- * quem entra por aqui vira uma conta anônima comum, sujeita às mesmas Regras
- * de Segurança do Firestore de qualquer outro membro. Remova este acesso
- * quando o login com Google estiver pronto.
+ * Senha do modo demonstração: funciona inteiramente com dados fictícios em
+ * memória, sem tocar no Firebase — útil para ver a plataforma funcionando
+ * antes de configurar um projeto Firebase real. Não é um mecanismo de
+ * segurança real. Remova este acesso quando o login com Google estiver
+ * pronto e o modo demonstração não for mais necessário.
  */
 const DEMO_PASSWORD = 'sistema'
 
@@ -17,6 +19,7 @@ interface AuthContextValue {
   firebaseUser: User | null
   profile: AppUser | null
   loading: boolean
+  demoMode: boolean
   signInWithGoogle: () => Promise<void>
   signInDemo: (password: string) => Promise<boolean>
   signOut: () => Promise<void>
@@ -25,11 +28,18 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
+  const demoUsers = useSyncExternalStore(demoStore.subscribe, demoStore.getUsers)
+
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<AppUser | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!auth) {
+      setLoading(false)
+      return
+    }
     const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user)
       if (!user) {
@@ -43,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!firebaseUser) return
+    if (!firebaseUser || !db) return
     const unsubscribeProfile = onSnapshot(doc(db, 'users', firebaseUser.uid), (snap) => {
       setProfile(snap.exists() ? (snap.data() as AppUser) : null)
       setLoading(false)
@@ -52,12 +62,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [firebaseUser])
 
   async function ensureUserDocument(user: User) {
+    if (!db) return
     const ref = doc(db, 'users', user.uid)
     const snap = await getDoc(ref)
     if (!snap.exists()) {
       const newProfile: Omit<AppUser, 'createdAt'> & { createdAt: ReturnType<typeof serverTimestamp> } = {
         uid: user.uid,
-        nome: user.displayName ?? (user.isAnonymous ? 'Acesso demonstração' : 'Sem nome'),
+        nome: user.displayName ?? 'Sem nome',
         email: user.email ?? '',
         fotoUrl: user.photoURL,
         role: 'member',
@@ -75,21 +86,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signInWithGoogle() {
+    if (!auth) return
     await signInWithPopup(auth, googleProvider)
   }
 
   async function signInDemo(password: string) {
     if (password !== DEMO_PASSWORD) return false
-    await signInAnonymously(auth)
+    demoStore.activate()
     return true
   }
 
   async function signOut() {
-    await firebaseSignOut(auth)
+    if (demoMode) {
+      demoStore.deactivate()
+      return
+    }
+    if (auth) await firebaseSignOut(auth)
   }
 
+  const effectiveFirebaseUser = demoMode ? ({ uid: DEMO_ADMIN_UID, isAnonymous: true } as User) : firebaseUser
+  const effectiveProfile = demoMode ? (demoUsers.find((u) => u.uid === DEMO_ADMIN_UID) ?? null) : profile
+  const effectiveLoading = demoMode ? false : loading
+
   return (
-    <AuthContext.Provider value={{ firebaseUser, profile, loading, signInWithGoogle, signInDemo, signOut }}>
+    <AuthContext.Provider
+      value={{
+        firebaseUser: effectiveFirebaseUser,
+        profile: effectiveProfile,
+        loading: effectiveLoading,
+        demoMode,
+        signInWithGoogle,
+        signInDemo,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )

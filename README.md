@@ -113,26 +113,30 @@ sem conta na plataforma.
    firebase deploy --only firestore:rules,firestore:indexes --project <seu-projeto>
    ```
 
-### Acesso provisório sem Google (senha "sistema")
+### Modo demonstração (senha "sistema", sem Firebase)
 
-Enquanto o provedor Google não estiver configurado, a tela de login tem um
-link "Ainda sem Google configurado? Acesso provisório por senha" que faz
-login anônimo no Firebase (senha fixa: `sistema`). **Isso não é segurança
-real** — é só uma barreira contra acesso casual; quem entra por aqui vira uma
-conta comum (`role: 'member'`, `status: 'pendente'`), sujeita às mesmas
-Regras de Segurança de qualquer membro. Ainda assim, só funciona depois que:
+A plataforma funciona inteiramente **sem nenhum projeto Firebase**, para
+quem quer conhecer o sistema antes de configurar qualquer coisa. Na tela de
+login, use a senha `sistema` em "Acesso de demonstração" — nenhuma chamada é
+feita ao Firebase; os dados (Grandes Lojas, lojas, membros, trabalhos,
+fórum, agenda, árvore genealógica, serviços, obras de caridade) vêm de um
+dataset fictício em memória (`src/lib/demoData.ts` + `src/lib/demoStore.ts`)
+e a sessão entra como administrador. **Dá para criar, editar e apagar de
+verdade** dentro dessa sessão — só que nada é persistido: ao sair (ou
+recarregar após limpar o `localStorage`), tudo volta ao estado inicial da
+simulação. Um aviso dourado fixo no topo ("Modo demonstração…") deixa isso
+claro durante o uso.
 
-1. O projeto Firebase existir (passo 1 acima).
-2. O Firestore estiver criado (passo 3 acima).
-3. Em **Authentication → Sign-in method**, o provedor **Anônimo** estiver
-   habilitado (é só ativar — não precisa de tela de consentimento OAuth como
-   o Google, por isso é mais rápido para destravar um primeiro acesso).
-4. As variáveis de ambiente estiverem configuradas (local ou Cloudflare Pages).
-
-Sem um projeto Firebase real, a senha sozinha não faz nada aparecer — o app
-carrega mas nenhuma tela com dados funciona. Remova o botão de
-`src/pages/Login.tsx` (`DemoPasswordLogin`) assim que o login com Google
-estiver configurado e não for mais necessário.
+- `src/firebase.ts` exporta `hasFirebaseConfig`; enquanto for `false` (sem as
+  variáveis `VITE_FIREBASE_*`), a tela de login mostra só o acesso de
+  demonstração — o botão "Entrar com Google" fica oculto para evitar erro.
+- Assim que o Google estiver configurado, o botão de demonstração continua
+  disponível (colapsado atrás de um link), mas pode ser removido de
+  `src/pages/Login.tsx` (componente `DemoPasswordLogin`) quando não for mais
+  necessário.
+- Todos os hooks (`src/lib/hooks.ts`) e ações (`src/lib/actions.ts`) checam
+  o modo demonstração e usam o `demoStore` em vez do Firestore — não é
+  preciso nenhuma configuração para testar qualquer tela da aplicação.
 
 ### Criando o primeiro administrador
 
@@ -147,6 +151,13 @@ Esse é o único passo manual de todo o fluxo — a partir daí, tudo é
 gerenciado pela própria interface em `/admin`.
 
 ## Simulação (dados de exemplo)
+
+Há dois datasets de simulação parecidos, para dois usos diferentes:
+
+- `src/lib/demoData.ts` + `src/lib/demoStore.ts` — usado pelo **modo
+  demonstração** (login por senha, sem Firebase). Vive só no navegador.
+- `scripts/seed.ts` — usado para popular um **projeto Firebase real** com os
+  mesmos dados, quando quiser testar com o Firestore de verdade.
 
 `scripts/seed.ts` popula o Firestore com uma simulação completa: 3 Grandes
 Lojas (uma masculina, uma feminina e uma mista), 9 lojas com números e
@@ -182,10 +193,11 @@ npm run dev
   painel do Cloudflare Pages (Settings → Environment variables).
 - `public/_redirects` já garante que todas as rotas do React Router caiam em
   `index.html` (SPA), evitando 404 em `/lodges/:id`, `/members/:uid` etc.
-- **Sem as variáveis de ambiente do Firebase configuradas, o site abre mas
-  trava** (erro `auth/invalid-api-key`) assim que tenta carregar qualquer
-  dado. É preciso ter um projeto Firebase real (mesmo que só com Firestore e
-  o provedor Anônimo habilitados) antes do deploy fazer sentido.
+- **Sem as variáveis de ambiente do Firebase configuradas, o site público
+  funciona normalmente** (só sem dados reais) e a área interna funciona em
+  **modo demonstração** (veja acima) — não é mais preciso ter um projeto
+  Firebase para o deploy fazer sentido, só para os dados serem reais e
+  persistentes.
 
 ## Scripts
 

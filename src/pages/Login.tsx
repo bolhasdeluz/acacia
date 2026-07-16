@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobalConfig } from '@/lib/hooks'
 import { SquareCompassIcon } from '@/components/Layout'
+import { hasFirebaseConfig } from '@/firebase'
 
 export function LoginPage() {
   const { firebaseUser, loading, signInWithGoogle } = useAuth()
@@ -18,26 +19,38 @@ export function LoginPage() {
         </div>
         <h1 className="mb-1 font-serif text-2xl text-gold-400">{config?.nomePlataforma ?? 'Acácia'}</h1>
         <p className="mb-8 text-sm text-lodge-100/70">Plataforma das Grandes Lojas, lojas, membros e trabalhos</p>
-        <button
-          onClick={() => signInWithGoogle()}
-          className="flex w-full items-center justify-center gap-3 rounded bg-gold-500 px-4 py-3 text-sm font-semibold text-lodge-950 transition hover:bg-gold-400"
-        >
-          <GoogleIcon />
-          Entrar com Google
-        </button>
-        <p className="mt-6 text-xs text-lodge-100/50">
-          Acesso restrito a membros convidados. Após o primeiro acesso, aguarde a vinculação à sua loja.
-        </p>
 
-        <DemoPasswordLogin />
+        {hasFirebaseConfig ? (
+          <>
+            <button
+              onClick={() => signInWithGoogle()}
+              className="flex w-full items-center justify-center gap-3 rounded bg-gold-500 px-4 py-3 text-sm font-semibold text-lodge-950 transition hover:bg-gold-400"
+            >
+              <GoogleIcon />
+              Entrar com Google
+            </button>
+            <p className="mt-6 text-xs text-lodge-100/50">
+              Acesso restrito a membros convidados. Após o primeiro acesso, aguarde a vinculação à sua loja.
+            </p>
+            <DemoPasswordLogin collapsedByDefault />
+          </>
+        ) : (
+          <>
+            <p className="mb-4 rounded border border-gold-500/30 bg-lodge-950/50 p-3 text-xs text-lodge-100/60">
+              O login com Google ainda não foi configurado nesta plataforma. Use o acesso de demonstração
+              abaixo para conhecer o sistema com dados fictícios.
+            </p>
+            <DemoPasswordLogin collapsedByDefault={false} />
+          </>
+        )}
       </div>
     </div>
   )
 }
 
-function DemoPasswordLogin() {
+function DemoPasswordLogin({ collapsedByDefault }: { collapsedByDefault: boolean }) {
   const { signInDemo } = useAuth()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(!collapsedByDefault)
   const [password, setPassword] = useState('')
   const [error, setError] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -57,14 +70,14 @@ function DemoPasswordLogin() {
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} className="mt-4 text-xs text-lodge-100/40 hover:text-gold-400 hover:underline">
-        Ainda sem Google configurado? Acesso provisório por senha
+        Ainda sem Google configurado? Acesso de demonstração por senha
       </button>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 space-y-2 border-t border-gold-500/20 pt-4 text-left">
-      <label className="block text-xs text-lodge-100/60">Senha de acesso provisório</label>
+    <form onSubmit={handleSubmit} className={`space-y-2 text-left ${collapsedByDefault ? 'mt-4 border-t border-gold-500/20 pt-4' : ''}`}>
+      <label className="block text-xs text-lodge-100/60">Senha de demonstração</label>
       <input
         type="password"
         value={password}
@@ -76,13 +89,13 @@ function DemoPasswordLogin() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded border border-gold-500/50 px-3 py-2 text-sm text-gold-400 transition hover:bg-gold-500 hover:text-lodge-950 disabled:opacity-50"
+        className="w-full rounded bg-gold-500 px-3 py-2 text-sm font-semibold text-lodge-950 transition hover:bg-gold-400 disabled:opacity-50"
       >
-        {loading ? 'Entrando…' : 'Entrar provisoriamente'}
+        {loading ? 'Entrando…' : 'Entrar em modo demonstração'}
       </button>
       <p className="text-xs text-lodge-100/40">
-        Acesso temporário sem Google, apenas enquanto o login definitivo não está configurado. Remova este
-        botão do código assim que o login com Google estiver pronto.
+        Acesso com dados fictícios, sem depender do Firebase — ideal para conhecer a plataforma. Nada aqui
+        é salvo de verdade: ao sair, os dados voltam ao estado inicial da simulação.
       </p>
     </form>
   )

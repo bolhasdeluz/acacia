@@ -8,9 +8,9 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
-  type Timestamp,
 } from 'firebase/firestore'
 import { db } from '@/firebase'
+import { demoStore } from '@/lib/demoStore'
 import type {
   AgendaEventType,
   CharityActionType,
@@ -29,6 +29,8 @@ import type {
 // ---- Grandes Lojas ----
 
 export async function createGrandLodge(input: { nome: string; sigla: string; tipo: LodgeGender; fundacao: Date | null; sede: string }) {
+  if (demoStore.isActive()) return demoStore.createGrandLodge(input)
+  if (!db) return
   await addDoc(collection(db, 'grandLodges'), {
     ...input,
     createdAt: serverTimestamp(),
@@ -39,6 +41,8 @@ export async function updateGrandLodge(
   grandLodgeId: string,
   input: Partial<{ nome: string; sigla: string; tipo: LodgeGender; sede: string }>,
 ) {
+  if (demoStore.isActive()) return demoStore.updateGrandLodge(grandLodgeId, input)
+  if (!db) return
   await updateDoc(doc(db, 'grandLodges', grandLodgeId), input)
 }
 
@@ -54,6 +58,8 @@ export async function createLodge(input: {
   latitude: number | null
   longitude: number | null
 }) {
+  if (demoStore.isActive()) return demoStore.createLodge(input)
+  if (!db) return
   await addDoc(collection(db, 'lodges'), {
     ...input,
     venerableId: null,
@@ -78,20 +84,28 @@ export async function updateLodge(
     status: LodgeStatus
   }>,
 ) {
+  if (demoStore.isActive()) return demoStore.updateLodge(lodgeId, input)
+  if (!db) return
   await updateDoc(doc(db, 'lodges', lodgeId), input)
 }
 
 // ---- Membros ----
 
 export async function assignMemberToLodge(uid: string, lodgeId: string | null) {
+  if (demoStore.isActive()) return demoStore.assignMemberToLodge(uid, lodgeId)
+  if (!db) return
   await updateDoc(doc(db, 'users', uid), { lodgeId })
 }
 
 export async function updateMemberRole(uid: string, role: Role) {
+  if (demoStore.isActive()) return demoStore.updateMemberRole(uid, role)
+  if (!db) return
   await updateDoc(doc(db, 'users', uid), { role })
 }
 
 export async function updateMemberStatus(uid: string, status: UserStatus) {
+  if (demoStore.isActive()) return demoStore.updateMemberStatus(uid, status)
+  if (!db) return
   await updateDoc(doc(db, 'users', uid), { status })
 }
 
@@ -105,10 +119,14 @@ export async function updateMemberProfile(
     grauAtual: MasonicDegree | null
   }>,
 ) {
+  if (demoStore.isActive()) return demoStore.updateMemberProfile(uid, input)
+  if (!db) return
   await updateDoc(doc(db, 'users', uid), input)
 }
 
 export async function registerDegreeAdvancement(uid: string, grau: MasonicDegree, data: Date) {
+  if (demoStore.isActive()) return demoStore.registerDegreeAdvancement(uid, grau, data)
+  if (!db) return
   const field = grau === 'companheiro' ? 'dataNivelamento' : grau === 'mestre' ? 'dataExaltacao' : 'dataEntrada'
   await updateDoc(doc(db, 'users', uid), {
     grauAtual: grau,
@@ -128,6 +146,8 @@ export async function createWork(input: {
   resumo: string
   dataAgendada: Date | null
 }) {
+  if (demoStore.isActive()) return demoStore.createWork(input)
+  if (!db) return
   await addDoc(collection(db, 'works'), {
     ...input,
     status: 'agendado' satisfies WorkStatus,
@@ -142,14 +162,18 @@ export async function createWork(input: {
 export async function updateWorkStatus(
   workId: string,
   status: WorkStatus,
-  extra: Partial<{ dataEntrega: Date | Timestamp; dataApresentacao: Date | Timestamp; arquivoUrl: string }> = {},
+  extra: Partial<{ dataEntrega: Date; dataApresentacao: Date; arquivoUrl: string }> = {},
 ) {
+  if (demoStore.isActive()) return demoStore.updateWorkStatus(workId, status, extra)
+  if (!db) return
   await updateDoc(doc(db, 'works', workId), { status, ...extra, updatedAt: serverTimestamp() })
 }
 
 // ---- Fórum ----
 
 export async function createForumThread(lodgeId: string, titulo: string, authorId: string, authorName: string) {
+  if (demoStore.isActive()) return demoStore.createForumThread(lodgeId, titulo, authorId, authorName)
+  if (!db) return
   await addDoc(collection(db, 'lodges', lodgeId, 'forumThreads'), {
     lodgeId,
     titulo,
@@ -162,6 +186,8 @@ export async function createForumThread(lodgeId: string, titulo: string, authorI
 }
 
 export async function createForumPost(lodgeId: string, threadId: string, authorId: string, authorName: string, conteudo: string) {
+  if (demoStore.isActive()) return demoStore.createForumPost(lodgeId, threadId, authorId, authorName, conteudo)
+  if (!db) return
   await addDoc(collection(db, 'lodges', lodgeId, 'forumThreads', threadId, 'posts'), {
     authorId,
     authorName,
@@ -184,6 +210,8 @@ export async function createAgendaEvent(input: {
   data: Date
   createdBy: string
 }) {
+  if (demoStore.isActive()) return demoStore.createAgendaEvent(input)
+  if (!db) return
   await addDoc(collection(db, 'lodges', input.lodgeId, 'events'), {
     ...input,
     createdAt: serverTimestamp(),
@@ -207,6 +235,8 @@ export async function addRelative(
     observacoes: string
   },
 ) {
+  if (demoStore.isActive()) return demoStore.addRelative(ownerUid, input)
+  if (!db) return
   await addDoc(collection(db, 'users', ownerUid, 'relatives'), {
     ownerUid,
     ...input,
@@ -215,10 +245,14 @@ export async function addRelative(
 }
 
 export async function updateRelative(ownerUid: string, relativeId: string, input: Partial<Omit<FamilyRelative, 'id' | 'ownerUid' | 'createdAt'>>) {
+  if (demoStore.isActive()) return demoStore.updateRelative(ownerUid, relativeId, input)
+  if (!db) return
   await updateDoc(doc(db, 'users', ownerUid, 'relatives', relativeId), input)
 }
 
 export async function deleteRelative(ownerUid: string, relativeId: string) {
+  if (demoStore.isActive()) return demoStore.deleteRelative(ownerUid, relativeId)
+  if (!db) return
   await deleteDoc(doc(db, 'users', ownerUid, 'relatives', relativeId))
 }
 
@@ -237,6 +271,8 @@ export async function upsertServiceListing(
     ativo: boolean
   },
 ) {
+  if (demoStore.isActive()) return demoStore.upsertServiceListing(uid, input)
+  if (!db) return
   await setDoc(
     doc(db, 'services', uid),
     { uid, ...input, createdAt: serverTimestamp(), updatedAt: serverTimestamp() },
@@ -245,6 +281,8 @@ export async function upsertServiceListing(
 }
 
 export async function deleteServiceListing(uid: string) {
+  if (demoStore.isActive()) return demoStore.deleteServiceListing(uid)
+  if (!db) return
   await deleteDoc(doc(db, 'services', uid))
 }
 
@@ -261,6 +299,8 @@ export async function createCharityAction(input: {
   responsavelId: string
   responsavelNome: string
 }) {
+  if (demoStore.isActive()) return demoStore.createCharityAction(input)
+  if (!db) return
   await addDoc(collection(db, 'charityActions'), {
     ...input,
     createdAt: serverTimestamp(),
@@ -268,12 +308,16 @@ export async function createCharityAction(input: {
 }
 
 export async function deleteCharityAction(actionId: string) {
+  if (demoStore.isActive()) return demoStore.deleteCharityAction(actionId)
+  if (!db) return
   await deleteDoc(doc(db, 'charityActions', actionId))
 }
 
 // ---- Configuração global ----
 
 export async function updateGlobalConfig(input: Partial<Omit<GlobalConfig, 'updatedAt'>>) {
+  if (demoStore.isActive()) return demoStore.updateGlobalConfig(input)
+  if (!db) return
   await setDoc(
     doc(db, 'config', 'global'),
     { ...input, updatedAt: serverTimestamp() },

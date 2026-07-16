@@ -16,10 +16,15 @@ const featuredLinkClass = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { profile, signOut } = useAuth()
+  const { profile, signOut, demoMode } = useAuth()
 
   return (
-    <div className="flex min-h-screen bg-lodge-50">
+    <div className={`flex min-h-screen bg-lodge-50 ${demoMode ? 'pt-7' : ''}`}>
+      {demoMode && (
+        <div className="fixed inset-x-0 top-0 z-50 bg-gold-500 px-4 py-1.5 text-center text-xs font-medium text-lodge-950">
+          Modo demonstração — dados fictícios, nada é salvo permanentemente
+        </div>
+      )}
       <aside className="mosaico-bg flex w-60 shrink-0 flex-col bg-lodge-950 p-4">
         <Link to="/painel" className="mb-6 flex items-center gap-2 px-2 text-gold-400">
           <SquareCompassIcon />
