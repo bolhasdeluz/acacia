@@ -113,19 +113,25 @@ sem conta na plataforma.
    firebase deploy --only firestore:rules,firestore:indexes --project <seu-projeto>
    ```
 
-### Modo demonstração (senha "sistema", sem Firebase)
+### Modo demonstração (senhas "sistema" / "Membro", sem Firebase)
 
 A plataforma funciona inteiramente **sem nenhum projeto Firebase**, para
 quem quer conhecer o sistema antes de configurar qualquer coisa. Na tela de
-login, use a senha `sistema` em "Acesso de demonstração" — nenhuma chamada é
-feita ao Firebase; os dados (Grandes Lojas, lojas, membros, trabalhos,
-fórum, agenda, árvore genealógica, serviços, obras de caridade) vêm de um
-dataset fictício em memória (`src/lib/demoData.ts` + `src/lib/demoStore.ts`)
-e a sessão entra como administrador. **Dá para criar, editar e apagar de
-verdade** dentro dessa sessão — só que nada é persistido: ao sair (ou
-recarregar após limpar o `localStorage`), tudo volta ao estado inicial da
-simulação. Um aviso dourado fixo no topo ("Modo demonstração…") deixa isso
-claro durante o uso.
+login, em "Acesso de demonstração", há duas senhas com personas diferentes:
+
+| Senha | Entra como |
+|---|---|
+| `sistema` | Administrador da Grande Loja — acesso total, inclusive `/admin`. |
+| `Membro` | Pedro Henrique Lima, membro comum da loja Estrela do Oriente — vê só o que um membro normal vê (sem seção de Administração no menu; páginas `/admin/*` mostram "Acesso restrito"). |
+
+Nenhuma chamada é feita ao Firebase; os dados (Grandes Lojas, lojas,
+membros, trabalhos, fórum, agenda, árvore genealógica, serviços, obras de
+caridade) vêm de um dataset fictício em memória (`src/lib/demoData.ts` +
+`src/lib/demoStore.ts`). **Dá para criar, editar e apagar de verdade**
+dentro dessa sessão — só que nada é persistido: ao sair (ou recarregar após
+limpar o `localStorage`), tudo volta ao estado inicial da simulação. Um
+aviso dourado fixo no topo ("Modo demonstração…") deixa isso claro durante
+o uso.
 
 - `src/firebase.ts` exporta `hasFirebaseConfig`; enquanto for `false` (sem as
   variáveis `VITE_FIREBASE_*`), a tela de login mostra só o acesso de

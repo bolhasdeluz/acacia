@@ -1,5 +1,6 @@
 import { Timestamp } from 'firebase/firestore'
 import {
+  DEMO_ADMIN_UID,
   demoAgendaEvents,
   demoCharityActions,
   demoConfig,
@@ -37,12 +38,14 @@ import type {
 } from '@/types'
 
 const DEMO_MODE_KEY = 'acacia-demo-mode'
+const DEMO_UID_KEY = 'acacia-demo-uid'
 
 /** Referência estável para "sem itens" — nunca criar um array novo em um getSnapshot. */
 export const EMPTY_ARRAY: never[] = []
 
 interface State {
   demoActive: boolean
+  demoUid: string
   grandLodges: GrandLodge[]
   lodges: Lodge[]
   users: AppUser[]
@@ -68,6 +71,7 @@ function cloneRecordOfArrays<T>(record: Record<string, T[]>): Record<string, T[]
 function freshState(): State {
   return {
     demoActive: typeof window !== 'undefined' && localStorage.getItem(DEMO_MODE_KEY) === '1',
+    demoUid: (typeof window !== 'undefined' && localStorage.getItem(DEMO_UID_KEY)) || DEMO_ADMIN_UID,
     grandLodges: [...demoGrandLodges],
     lodges: [...demoLodges],
     users: [...demoMembers],
@@ -104,15 +108,23 @@ export const demoStore = {
   isActive() {
     return state.demoActive
   },
-  activate() {
-    state = { ...state, demoActive: true }
-    if (typeof window !== 'undefined') localStorage.setItem(DEMO_MODE_KEY, '1')
+  getCurrentUid() {
+    return state.demoUid
+  },
+  activate(uid: string = DEMO_ADMIN_UID) {
+    state = { ...state, demoActive: true, demoUid: uid }
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(DEMO_MODE_KEY, '1')
+      localStorage.setItem(DEMO_UID_KEY, uid)
+    }
     emit()
   },
   deactivate() {
     // Reinicia todos os dados para o estado original de simulação ao sair.
     state = freshState()
     state.demoActive = false
+    state.demoUid = DEMO_ADMIN_UID
+    if (typeof window !== 'undefined') localStorage.removeItem(DEMO_UID_KEY)
     if (typeof window !== 'undefined') localStorage.removeItem(DEMO_MODE_KEY)
     emit()
   },

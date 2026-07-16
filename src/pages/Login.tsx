@@ -97,6 +97,11 @@ function DemoPasswordLogin({ collapsedByDefault }: { collapsedByDefault: boolean
         Acesso com dados fictícios, sem depender do Firebase — ideal para conhecer a plataforma. Nada aqui
         é salvo de verdade: ao sair, os dados voltam ao estado inicial da simulação.
       </p>
+      <p className="text-xs text-lodge-100/40">
+        Use <strong className="text-lodge-100/70">sistema</strong> para entrar como administrador da Grande
+        Loja, ou <strong className="text-lodge-100/70">Membro</strong> para entrar como um membro comum
+        (Pedro Henrique Lima, da loja Estrela do Oriente).
+      </p>
     </form>
   )
 }

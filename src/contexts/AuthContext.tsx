@@ -7,13 +7,18 @@ import { demoStore } from '@/lib/demoStore'
 import type { AppUser } from '@/types'
 
 /**
- * Senha do modo demonstração: funciona inteiramente com dados fictícios em
+ * Senhas do modo demonstração: funcionam inteiramente com dados fictícios em
  * memória, sem tocar no Firebase — útil para ver a plataforma funcionando
  * antes de configurar um projeto Firebase real. Não é um mecanismo de
  * segurança real. Remova este acesso quando o login com Google estiver
  * pronto e o modo demonstração não for mais necessário.
+ *
+ * "sistema" entra como administrador da Grande Loja; "Membro" entra como
+ * Pedro Henrique Lima, um membro comum da loja Estrela do Oriente.
  */
 const DEMO_PASSWORD = 'sistema'
+const DEMO_MEMBER_PASSWORD = 'Membro'
+const DEMO_MEMBER_UID = 'sim-pedro-lima'
 
 interface AuthContextValue {
   firebaseUser: User | null
@@ -30,6 +35,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const demoMode = useSyncExternalStore(demoStore.subscribe, demoStore.isActive)
   const demoUsers = useSyncExternalStore(demoStore.subscribe, demoStore.getUsers)
+  const demoUid = useSyncExternalStore(demoStore.subscribe, demoStore.getCurrentUid)
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<AppUser | null>(null)
@@ -91,9 +97,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signInDemo(password: string) {
-    if (password !== DEMO_PASSWORD) return false
-    demoStore.activate()
-    return true
+    if (password === DEMO_PASSWORD) {
+      demoStore.activate(DEMO_ADMIN_UID)
+      return true
+    }
+    if (password === DEMO_MEMBER_PASSWORD) {
+      demoStore.activate(DEMO_MEMBER_UID)
+      return true
+    }
+    return false
   }
 
   async function signOut() {
@@ -104,8 +116,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (auth) await firebaseSignOut(auth)
   }
 
-  const effectiveFirebaseUser = demoMode ? ({ uid: DEMO_ADMIN_UID, isAnonymous: true } as User) : firebaseUser
-  const effectiveProfile = demoMode ? (demoUsers.find((u) => u.uid === DEMO_ADMIN_UID) ?? null) : profile
+  const effectiveFirebaseUser = demoMode ? ({ uid: demoUid, isAnonymous: true } as User) : firebaseUser
+  const effectiveProfile = demoMode ? (demoUsers.find((u) => u.uid === demoUid) ?? null) : profile
   const effectiveLoading = demoMode ? false : loading
 
   return (
